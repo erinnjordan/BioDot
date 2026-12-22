@@ -28,6 +28,8 @@ It's free, with no ads and nothing to install.
 
 ## Five habitats, 80 levels
 
+The game opens with a short poem, and each habitat begins with a look at the forest by night. Watch them again under Story on the title screen.
+
 ![Moss floor, rotten log, glow bog and lichen scree](docs/habitats.png)
 
 | Habitat | What to expect |
