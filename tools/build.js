@@ -1,7 +1,7 @@
 // Joins src/ into one playable index.html. Run: node tools/build.js
 const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..'), read = f => fs.readFileSync(path.join(root, 'src', f), 'utf8');
-const code = read('engine.js') + read('sprites.js') + read('game.js');
+const code = read('engine.js') + read('sprites.js') + read('scenes.js') + read('game.js');
 new Function(code); // stop here on a syntax error
 const html = read('page.html').replace('/*CODE*/', () => code);
 if (process.argv.includes('--check')) {
