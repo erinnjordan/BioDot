@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Slime Mold</title>
+<title>BioDot</title>
 <meta name="description" content="A pixel art puzzle game. You are a slime mold crossing a night forest: circle food, drink from puddles, dodge slugs and fruit on the stump.">
 <meta name="theme-color" content="#1c1128">
-<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Slime Mold">
-<meta property="og:title" content="Slime Mold"><meta property="og:description" content="Circle food, drink, dodge slugs, fruit on the stump.">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="BioDot">
+<meta property="og:title" content="BioDot"><meta property="og:description" content="Circle food, drink, dodge slugs, fruit on the stump.">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest">
 <style>
 @font-face{font-family:"Jersey 10";src:url(fonts/jersey-10.woff2) format("woff2");font-display:swap}
@@ -44,18 +44,28 @@ h1,h2,p,ul{margin:0;padding:0;font-weight:400}ul{list-style:none}[hidden]{displa
 .box{background:var(--n);width:100%;max-width:420px;padding:20px;box-shadow:0 -4px 0 var(--n),4px 0 0 var(--n),-4px 0 0 var(--n),0 8px 0 #0d0614}
 .box h2{font-size:46px;line-height:.9}.row{display:flex;gap:14px;margin-top:14px}.row button{flex:1;margin:4px}
 #title{justify-content:space-between;background:linear-gradient(#1c1128d0 0,#1c112800 34% 68%,#1c1128d9 92%)}
-#title h1{font:700 clamp(64px,21vw,112px)/.8 "Pixelify Sans",ui-monospace,monospace;color:var(--y);text-align:center;margin-top:2vh;text-shadow:0 4px 0 #cf860f,0 8px 0 #5a2d0c,4px 0 0 #5a2d0c,-4px 0 0 #5a2d0c,0 -4px 0 #5a2d0c}
-#title .b{width:100%;max-width:420px}#pk{display:flex;align-items:center;gap:8px}#pk .big{flex:1;line-height:.8;padding:10px}#pk .big span{display:flex;gap:5px;justify-content:center;margin-top:7px}#pk .big img{height:24px}#title .row button{padding:8px 4px}#dn,#up{width:50px;padding:0;min-height:62px}
+#title h1{margin-top:2vh}#lg{display:block;width:min(84vw,430px);height:auto}
+#title .b{width:100%;max-width:420px}#pk{display:flex;align-items:center;gap:8px}#pk .big{flex:1;line-height:.8;padding:10px}#pk .big span{display:flex;gap:5px;justify-content:center;margin-top:7px}#pk .big img{height:24px}#title .row{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}#title .row button{padding:8px 4px}#dn,#up{width:50px;padding:0;min-height:62px}
 </style>
-<section class="scr" id="title"><h1>Slime Mold</h1><div class="b"><div id="pk"><button id="dn" aria-label="Previous level">&lt;</button><button class="big go" id="play"><b id="pl" style="font-weight:400">Level 1</b><span id="ps" role="img"></span></button><button id="up" aria-label="Next level">&gt;</button></div><div class="row"><button id="bs">Slimes</button><button id="bp">Species</button><button id="mute">Sound on</button></div></div></section>
+<section class="scr" id="title"><h1><img id="lg" alt="BioDot"></h1><div class="b"><div id="pk"><button id="dn" aria-label="Previous level">&lt;</button><button class="big go" id="play"><b id="pl" style="font-weight:400">Level 1</b><span id="ps" role="img"></span></button><button id="up" aria-label="Next level">&gt;</button></div><div class="row"><button id="bs">Slimes</button><button id="bp">Species</button><button id="bt">Story</button><button id="mute">Sound on</button></div></div></section>
 <style>
 #win,#lose{justify-content:flex-end;animation:up .28s steps(7)}@keyframes up{0%{transform:translateY(60%)}}#win .box,#lose .box{text-align:center;text-wrap:balance}
 #pods{display:flex;justify-content:center;gap:16px;margin:-66px 0 10px}#pods img{height:88px;animation:pop .4s cubic-bezier(.3,1.9,.5,1) backwards}#pods img:nth-child(2){margin-top:-14px}@keyframes pop{0%{transform:scale(0)}}
 #ll{display:flex;gap:26px;justify-content:center;margin:14px 0 4px}#ll li{display:flex;gap:10px;align-items:center}#ll img{height:44px}#ll b{font-size:46px;font-weight:400;line-height:.8}
 </style>
+<section class="scr" id="story" hidden><div class="box"><h2>Story</h2><div id="st"></div><div class="row"><button class="hm go">Back</button></div></div></section>
+<style>
+#cine{padding:0;overflow:hidden;cursor:pointer}#cs{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:14px;background:#1c1128d0;box-shadow:none;font-size:21px}
+#cp{position:absolute;inset:auto 0 0;height:calc(168px + env(safe-area-inset-bottom,0px));padding:20px 22px calc(18px + env(safe-area-inset-bottom,0px));background:#120a1a;border-top:4px solid #3a2752;display:flex;justify-content:center}
+#cp p{white-space:pre-line;text-wrap:pretty;font-size:clamp(22px,6.5vw,30px);line-height:1.15;max-width:520px;width:100%;text-shadow:0 2px 0 #000}#cb{opacity:0}#cn2{position:absolute;right:20px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:18px;height:12px;background:var(--y);clip-path:polygon(0 0,100% 0,100% 34%,78% 34%,78% 67%,62% 67%,62% 100%,38% 100%,38% 67%,22% 67%,22% 34%,0 34%);animation:lo .8s steps(2) infinite}
+#cp.fin{align-items:center}#cp.fin p{text-align:center;font-size:42px;color:var(--y)}
+#cine.pan{background:linear-gradient(#0a0614c0,#0a061400 38%)}#cv2{position:absolute;top:calc(70px + env(safe-area-inset-top,0px));text-align:center;width:100%;padding:0 16px;font-size:24px;text-shadow:0 2px 0 #0a0614,2px 0 0 #0a0614,-2px 0 0 #0a0614,0 -2px 0 #0a0614;animation:cap 1s steps(6) backwards .5s}#cv2 b{display:block;font:700 46px/1 "Pixelify Sans",ui-monospace,monospace;color:#ffe9a0;margin-bottom:6px}@keyframes cap{0%{opacity:0}}
+@media (max-height:560px){#cp{height:calc(118px + env(safe-area-inset-bottom,0px));padding-top:14px}#cp p{font-size:24px;line-height:1.05}#cv2{top:20px}}
+</style>
+<section class="scr" id="cine" hidden><h2 id="cv2" hidden></h2><div id="cp"><p><span id="ca"></span><span id="cb"></span></p><i id="cn2" hidden></i></div><button id="cs">Skip</button></section>
 <section class="scr" id="win" hidden><div class="box"><div id="pods"></div><h2 id="wt"></h2><p id="wn"></p><div class="row"><button class="hm">Home</button><button class="big go" id="next" style="flex:2">Next</button></div></div></section>
 <section class="scr" id="lose" hidden><div class="box"><h2 id="lt">You dried out</h2><p id="ln2" style="margin-top:8px"></p><div class="row"><button class="hm">Home</button><button class="big go" id="retry" style="flex:2">Try again</button></div></div></section>
-<style>#slimes .box{margin:auto}#sl{display:grid;gap:14px;margin-top:16px}#sl button{display:flex;gap:14px;align-items:center;text-align:start;font-size:21px;line-height:1.05;padding:8px 12px}#sl b{display:block;font-size:26px;font-weight:400;color:var(--y)}#sl img{height:36px}#sl [aria-pressed=true]{background:#4b2f6b;box-shadow:0 -4px 0 var(--y),0 4px 0 var(--y),4px 0 0 var(--y),-4px 0 0 var(--y)}</style>
+<style>#slimes .box{margin:auto}#st{display:grid;gap:14px;margin-top:16px}#st button{text-align:start;font-size:21px;line-height:1.05;padding:8px 14px}#st b{display:block;font-size:28px;font-weight:400;color:var(--y)}#story .box{margin:auto}#sl{display:grid;gap:14px;margin-top:16px}#sl button{display:flex;gap:14px;align-items:center;text-align:start;font-size:21px;line-height:1.05;padding:8px 12px}#sl b{display:block;font-size:26px;font-weight:400;color:var(--y)}#sl img{height:36px}#sl [aria-pressed=true]{background:#4b2f6b;box-shadow:0 -4px 0 var(--y),0 4px 0 var(--y),4px 0 0 var(--y),-4px 0 0 var(--y)}</style>
 <section class="scr" id="slimes" hidden><div class="box"><h2>Slimes</h2><div id="sl"></div><div class="row"><button class="hm go">Back</button></div></div></section>
 <style>
 #species .box{margin:auto;max-width:560px;padding-bottom:26px}#species h3{font-size:30px;font-weight:400;line-height:1;color:var(--y);margin:26px 0 12px}#species ul{display:grid;gap:16px}#species li{display:grid;grid-template-columns:62px minmax(0,1fr);gap:14px;align-items:start}#species li img{width:62px;height:54px;padding:6px;background:#46325f;object-fit:contain}#species b{font-weight:400;font-size:26px;line-height:1;display:block}#species li i{color:#c9b3e6;font-size:20px}#species b i{color:inherit;font-size:26px}#species p{font-size:21px;line-height:1.12;margin-top:3px}#species a{color:#9ae2ff}#species .src li{display:block}
