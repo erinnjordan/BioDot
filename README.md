@@ -26,19 +26,23 @@ It's free, with no ads and nothing to install.
 
 **Fruit.** Once you've eaten enough, get to the stump. The more you eat on the way, the more fruiting bodies you raise.
 
-## Five habitats, 80 levels
+## 25 habitats, 150 levels
 
-The game opens with a short poem, and each habitat begins with a look at the forest by night. Watch them again under Story on the title screen.
+The game opens with a short poem, and each habitat begins with a look at its forest by night. Watch them again under Story on the title screen.
 
-![Moss floor, rotten log, glow bog and lichen scree](docs/habitats.png)
+![Ten of the habitats: first snow, cherry blossom, violet heath, midnight spruce, red maple, bluebell wood, burnt ground, polar night, amethyst wood and foxfire](docs/habitats.png)
 
-| Habitat | What to expect |
+| What changes | Where you first meet it |
 |---|---|
-| Moss floor | Gentle hills and your first slug |
-| Leaf litter | Longer crossings, and frogs that eat slugs |
-| Rotten log | Fast beetles among turkey tail and chicken of the woods |
-| Glow bog | Firefly nights, with rain that refills the puddles |
-| Lichen scree | Patches of sunlight that dry you out twice as fast |
+| Slugs, and frogs that eat them | Moss floor and Leaf litter |
+| Beetles, much faster than slugs | Rotten log |
+| Rain that refills the puddles | Glow bog |
+| Sunlight that dries you out twice as fast | Lichen scree |
+| Snow, with far less food to find | First snow |
+
+After that the forest keeps mixing them, from pink cherry blossom and red maple to violet heath, polar night and foxfire. Every sixth level is a hard one.
+
+![Night scenes from twelve of the habitats](docs/nights.png)
 
 Along the way you unlock five more slime molds to play as, from pink wolf's milk to white coral slime.
 

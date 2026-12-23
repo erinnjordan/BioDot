@@ -2,9 +2,10 @@
 // A map is 8 cells wide and up to 24 rows long. Start at the bottom, feed, then fruit on the sunlit stump at the top.
 // Each move is one strand. Letting go moves you to its tip. If the strand closes a loop, the food inside is eaten.
 // Stretch: a level step costs 1, each contour climbed costs 1 more, downhill and slug trails are free.
+// Snow: about half the food, and you need nearly all of it. Slugs and frogs sleep, but the odd beetle does not.
 // Habitats add one twist each. Rotten log: beetles, quicker than slugs. Glow bog: rain refills the mud. Lichen scree: sun costs double water.
 // Water: every move dries you by 1, a bite by 2. Touching a puddle fills you up, once; then it is mud.
-const C=8,R=24,N=C*R,LAST=80,MEAL=4,MERGE=2;
+const C=8,R=24,N=C*R,LAST=150,MEAL=4,MERGE=2;
 // Reach is biomass plus the height you rest at. Biomass grows by 1 for every 4 food, and by 2 when you merge with a dormant piece of your own kind.
 const lift=(B,i)=>B.lv<3?0:B.h[i],reachOf=B=>B.mass+lift(B,B.s);
 const stride=b=>b.k==='beetle'?3:1,biteOf=()=>2;
@@ -15,9 +16,11 @@ const NB=[...Array(N)].map((_,i)=>{const r=i/C|0,c=i%C,o=r&1;return[[r,c-1],[r,c
 const EDGE=[...Array(N)].map((_,i)=>NB[i].length<6);
 const AX=i=>{const r=i/C|0;return[i%C-((r-(r&1))>>1),r]},hexd=(a,b)=>{const[p,q]=AX(a),[u,v]=AX(b),x=p-u,y=q-v;return Math.max(Math.abs(x),Math.abs(y),Math.abs(x+y))};
 const KINDS=['bacteria','yeast','oyster','algae'];
-const BIOMES=['Moss floor','Leaf litter','Rotten log','Glow bog','Lichen scree'],biomeOf=lv=>Math.floor((lv-1)/6)%5;
-// which twist a level has: 2 beetles, 3 rain, 4 sun; after level 30 the moss and litter levels borrow one
-const twist=lv=>biomeOf(lv)>1?biomeOf(lv):lv>30?2+Math.floor(hash(lv,8,5)*3):0;
+// name and rule of each stretch of six levels. Rules: 0 and 1 plain (one borrowed twist after level 30), 2 beetles, 3 rain, 4 sun, 5 snow, 6 a bit of everything
+const LAND=[['Moss floor',0],['Leaf litter',1],['Rotten log',2],['Glow bog',3],['Lichen scree',4],['First snow',5],['Cherry blossom',1],['Violet heath',2],['Midnight spruce',3],['Red maple',4],['Silver birch',0],['Bluebell wood',1],['Burnt ground',2],['Alder swamp',3],['Polar night',5],['Starlit ferns',3],['Sand pines',4],['Red moon',2],['Cloud forest',3],['Amethyst wood',2],['Coral dawn',4],['Snowmelt',5],['Ink cap hollow',2],['Foxfire',3],['Old growth',6]];
+const BIOMES=LAND.map(q=>q[0]),biomeOf=lv=>Math.floor((lv-1)/6)%BIOMES.length,ruleOf=lv=>LAND[biomeOf(lv)][1],snowy=lv=>ruleOf(lv)===5;
+// which twist a level has: 2 beetles, 3 rain, 4 sun, 5 scarce food
+const twist=lv=>{const r=ruleOf(lv);return r>1&&r<6?r:lv>30?2+Math.floor(hash(lv,8,5)*3):0};
 const fed=B=>B.eaten>=B.need[0],stars=B=>B.need.filter(n=>B.eaten>=n).length;
 const ground=t=>!t||t==='water'||t==='mud',open=(B,i)=>ground(B.t[i])&&!B.f[i]&&!B.slugs.some(b=>b.i===i)&&(i!==B.goal||fed(B));
 const slick=(B,i)=>B.slugs.some(b=>b.tr.includes(i));
@@ -60,10 +63,10 @@ function play(B,path,rnd){const cells=path.length>5?inside(path):[],h=haul(B,cel
 const rowsOf=lv=>[12,14,16,16,18,18][lv-1]||18+2*Math.floor(hash(lv,3,91)*4);
 // how many separate routes lead from start to stump (counts up to 4); food can be eaten away, so only terrain blocks
 function routes(B){const ok=i=>ground(B.t[i]),used=new Set();let n=0;const go=NB[B.goal].filter(ok);while(n<4){const p=new Map(),q=[];for(const j of NB[B.s])if(ok(j)&&!used.has(j)){p.set(j,-1);q.push(j)}let hit=-1;for(const i of q){if(go.includes(i)){hit=i;break}for(const j of NB[i])if(j!==B.s&&j!==B.goal&&ok(j)&&!used.has(j)&&!p.has(j)){p.set(j,i);q.push(j)}}if(hit<0)break;for(let i=hit;i!==-1;i=p.get(i))used.add(i);n++}return n}
-const TUNED=[[0,9],[0,7],[0,7],[0,7],[4,7],[4,7],[4,5],[2,7],[3,6],[1,6],[4,5],[2,5],[3,6],[1,7],[0,5],[2,7],[1,7],[2,7],[2,6],[1,4],[7,4],[1,5],[3,5],[4,5],[3,8],[1,8],[2,7],[6,8],[1,7],[7,6],[5,7],[5,6],[4,6],[4,8],[5,7],[6,4],[4,6],[5,4],[6,5],[2,5],[3,5],[1,6],[0,5],[0,5],[2,6],[1,6],[1,6],[1,6],[7,6],[2,5],[6,4],[6,6],[1,4],[1,4],[0,5],[3,5],[4,6],[1,8],[5,8],[6,5],[4,5],[5,6],[5,5],[4,7],[0,4],[1,5],[2,6],[4,4],[2,5],[1,6],[4,5],[6,6],[0,6],[7,4],[0,5],[2,6],[7,5],[0,6],[7,5],[8,4]]; // [terrain variant, water] per level, chosen by simulated play
-const makeLevel=(lv,from,cap)=>{const B=genLevel(lv>80?21+(lv-81)%60:lv,from,cap);B.lv=lv;return B};
+const TUNED=[[0,9],[0,7],[0,7],[0,7],[4,7],[4,7],[4,5],[2,7],[3,6],[1,6],[4,5],[2,5],[3,6],[1,7],[0,5],[2,7],[1,7],[2,7],[2,6],[1,4],[7,4],[1,5],[3,5],[4,5],[3,8],[1,8],[2,7],[6,8],[1,7],[7,6],[3,6],[1,7],[5,7],[2,4],[4,6],[1,5],[4,6],[5,4],[6,5],[2,5],[3,5],[1,6],[0,5],[0,5],[2,6],[1,6],[1,6],[1,6],[7,6],[2,5],[6,4],[6,6],[1,4],[1,4],[0,5],[3,5],[4,6],[1,8],[5,8],[6,5],[4,5],[5,6],[5,5],[4,7],[0,4],[1,5],[2,6],[4,4],[2,5],[1,6],[4,5],[6,6],[0,6],[7,4],[0,5],[2,6],[7,5],[0,6],[7,5],[8,4],[3,5],[13,5],[0,4],[13,6],[0,5],[5,6],[0,5],[4,6],[3,5],[2,7],[1,5],[6,4],[7,4],[0,4],[7,5],[15,4],[2,8],[2,5],[2,4],[10,6],[2,6],[6,6],[8,9],[4,5],[2,4],[0,6],[3,6],[1,7],[5,4],[2,4],[7,4],[2,4],[11,5],[3,6],[1,5],[5,5],[1,5],[4,6],[6,7],[1,5],[0,4],[5,6],[0,6],[1,5],[0,7],[8,5],[6,6],[2,6],[1,6],[3,6],[4,6],[5,6],[6,5],[1,4],[3,6],[5,5],[0,8],[3,6],[3,9],[10,6],[0,5],[4,4],[2,4],[9,4],[6,4],[9,4],[10,4],[5,5],[0,6],[1,4]]; // [terrain variant, water] per level, chosen by simulated play
+const makeLevel=(lv,from,cap)=>{const B=genLevel(lv>LAST?37+(lv-LAST-1)%60:lv,from,cap);B.lv=lv;return B};
 function genLevel(lv,from=(TUNED[lv-1]||[0,8])[0],cap=(TUNED[lv-1]||[0,8])[1]){for(let salt=from;;salt++){const s=lv*7919+salt*104729,q=k=>hash(k,lv,s),rows=rowsOf(lv);let g=1;const rnd=()=>hash(g++,lv,s+77);
-  const tw=twist(lv),B={v:11,sated:0,mass:lv<3?12:10,frags:[],tw,rain:0,every:0,pools:[],sun:Array(N).fill(0),lv,salt,rows,s:0,goal:0,t:Array(N).fill(''),h:Array(N).fill(0),f:Array(N).fill(null),slugs:[],frog:-1,eaten:0,need:[],cap,wet:cap,n:0};
+  const tw=twist(lv),B={v:12,sated:0,mass:lv<3?12:10,frags:[],tw,rain:0,every:0,pools:[],sun:Array(N).fill(0),lv,salt,rows,s:0,goal:0,t:Array(N).fill(''),h:Array(N).fill(0),f:Array(N).fill(null),slugs:[],frog:-1,eaten:0,need:[],cap,wet:cap,n:0};
   B.s=C+2+Math.floor(q(1)*4);B.goal=(rows-2)*C+2+Math.floor(q(2)*4);
   for(let i=0;i<N;i++){const r=i/C|0,x=i%C+(r&1)/2;if(r>=rows){B.t[i]='off';B.h[i]=1;continue}B.h[i]=lv<3?1:Math.max(0,Math.min(4,Math.floor(((.82*noise(x/2.9,r/3.4,s)+.18*noise(x/1.5+40,r/1.7,s+5))-.24)*8.6)))}
   if(lv>2)for(const i of[B.goal,...NB[B.goal]])if(B.t[i]!=='off')B.h[i]=Math.max(2,B.h[i]);
@@ -76,10 +79,10 @@ function genLevel(lv,from=(TUNED[lv-1]||[0,8])[0],cap=(TUNED[lv-1]||[0,8])[1]){f
     const v=new Set([B.s]);for(const i of v)for(const j of NB[i])if(ground(B.t[j])&&!B.sun[j])v.add(j);if(!v.has(B.goal))continue}
   if(routes(B)<3)continue;
   {const d=field2(B,[B.s]);for(let i=0;i<rows*C;i++)if(ground(B.t[i])&&d[i]===99){B.t[i]='rock';B.h[i]=Math.max(1,B.h[i])}}
-  const kinds=KINDS.filter(k=>k!=='algae'||biomeOf(lv)!==0).map((k,i)=>[lv===1?i:q(60+i),k]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]).slice(0,lv<3?2:3),small=i=>{const v=[i];for(const a of v)for(const j of NB[a])if(B.f[j]&&!v.includes(j))v.push(j);return v.length<4},ok=i=>!B.t[i]&&!B.f[i]&&NB[i].length===6&&NB[i].every(j=>ground(B.t[j]))&&small(i)&&hexd(i,B.s)>1&&hexd(i,B.goal)>1;
-  const cl=Math.round(rows/2.4);for(let k=0;k<cl;k++){const r=3+(k+.2+rnd()*.7)/cl*(rows-6),i=Math.floor(r)*C+1+Math.floor(rnd()*(C-2)),kd=kinds[Math.floor(rnd()*kinds.length)],near=[...Array(N).keys()].filter(j=>ok(j)&&hexd(i,j)<=2).map(j=>[hexd(i,j)+rnd()*1.6,j]).sort((a,b)=>a[0]-b[0]);const n=3+Math.floor(rnd()*3);let put=0;for(const[,j]of near)if(put<n&&ok(j)&&++put)B.f[j]=rnd()<.8?kd:kinds[Math.floor(rnd()*kinds.length)]}
-  const F=B.f.filter(Boolean).length,share=lv<3?[.3,.5,.7]:lv<8?[.33,.52,.7]:lv<13?[.36,.56,.74]:[.36+lv*.001,.56+lv*.0006,.75];B.need=share.map(x=>Math.round(F*x));if(F<12)continue;
-  const nb=tw===2?(lv>30&&q(13)<.4||lv%6===0?2:1):0,ns=lv<5?0:lv<9?1:lv%6===0?3:Math.max(nb,1+Math.floor(q(9)*2));for(let k=0;k<ns;k++){const sp=[...Array(rows*C).keys()].filter(i=>!B.t[i]&&!B.f[i]&&hexd(i,B.s)>7&&hexd(i,B.goal)>2&&B.slugs.every(b=>hexd(b.i,i)>5));if(!sp.length)break;const b={id:k+1,k:k<nb?'beetle':'slug',i:sp[Math.floor(rnd()*sp.length)],dir:1,tr:[],a:Math.floor(rnd()*6),full:0};B.slugs.push(b);for(let j=0;j<5;j++)crawl(B,b,rnd)}
+  const kinds=KINDS.filter(k=>k!=='algae'||ruleOf(lv)!==0).map((k,i)=>[lv===1?i:q(60+i),k]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]).slice(0,lv<3?2:3),small=i=>{const v=[i];for(const a of v)for(const j of NB[a])if(B.f[j]&&!v.includes(j))v.push(j);return v.length<4},ok=i=>!B.t[i]&&!B.f[i]&&NB[i].length===6&&NB[i].every(j=>ground(B.t[j]))&&small(i)&&hexd(i,B.s)>1&&hexd(i,B.goal)>1;
+  const cl=Math.round(rows/(tw===5?3.5:2.4));for(let k=0;k<cl;k++){const r=3+(k+.2+rnd()*.7)/cl*(rows-6),i=Math.floor(r)*C+1+Math.floor(rnd()*(C-2)),kd=kinds[Math.floor(rnd()*kinds.length)],near=[...Array(N).keys()].filter(j=>ok(j)&&hexd(i,j)<=2).map(j=>[hexd(i,j)+rnd()*1.6,j]).sort((a,b)=>a[0]-b[0]);const n=tw===5?2+Math.floor(rnd()*3):3+Math.floor(rnd()*3);let put=0;for(const[,j]of near)if(put<n&&ok(j)&&++put)B.f[j]=rnd()<.8?kd:kinds[Math.floor(rnd()*kinds.length)]}
+  const F=B.f.filter(Boolean).length,share=lv<3?[.3,.5,.7]:lv<8?[.33,.52,.7]:lv<13?[.36,.56,.74]:tw===5?[.5,.72,.92]:[.36+Math.min(lv,80)*.001,.56+Math.min(lv,80)*.0006,.75];B.need=share.map(x=>Math.round(F*x));if(F<(tw===5?9:12))continue;
+  const nb=tw===2?(lv>30&&q(13)<.4||lv%6===0?2:1):0,ns=tw===5?lv%6===0||lv>90&&q(9)<.45?1:0:lv<5?0:lv<9?1:lv%6===0?3:Math.max(nb,1+Math.floor(q(9)*2));for(let k=0;k<ns;k++){const sp=[...Array(rows*C).keys()].filter(i=>!B.t[i]&&!B.f[i]&&hexd(i,B.s)>7&&hexd(i,B.goal)>2&&B.slugs.every(b=>hexd(b.i,i)>5));if(!sp.length)break;const b={id:k+1,k:k<nb||tw===5?'beetle':'slug',i:sp[Math.floor(rnd()*sp.length)],dir:1,tr:[],a:Math.floor(rnd()*6),full:0};B.slugs.push(b);for(let j=0;j<5;j++)crawl(B,b,rnd)}
   if(lv===8||lv>9&&B.slugs.length>1&&q(11)<.6){const sp=[...Array(rows*C).keys()].filter(i=>!B.t[i]&&!B.f[i]&&!B.slugs.some(b=>hexd(b.i,i)<4)&&hexd(i,B.s)>4&&hexd(i,B.goal)>2&&(i%C)>0&&(i%C)<C-1&&!NB[i].some(j=>B.f[j])),by=i=>Math.min(...B.slugs.map(b=>hexd(b.i,i))),close=sp.filter(i=>by(i)<=6);if(close.length){sp.length=0;sp.push(...close)}if(sp.length){B.frog=sp[Math.floor(rnd()*sp.length)];B.t[B.frog]='frog';if(routes(B)<3)continue}}
   if(!patches(B).every(p=>p.ok))continue;
   // dormant pieces lie off the direct line, mostly on high ground
