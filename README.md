@@ -28,7 +28,7 @@ It's free, with no ads and nothing to install.
 
 ## 25 habitats, 150 levels
 
-The game opens with a short poem, and each habitat begins with a look at its forest by night. Watch them again under Story on the title screen.
+The game opens with a short poem, and each habitat begins with a look at its forest by night. Watch them again under Story and levels on the title screen, where you can also replay any level you have reached. How to play covers every rule, and you can open it from the pause button in the middle of a level.
 
 ![Ten of the habitats: first snow, cherry blossom, violet heath, midnight spruce, red maple, bluebell wood, burnt ground, polar night, amethyst wood and foxfire](docs/habitats.png)
 
