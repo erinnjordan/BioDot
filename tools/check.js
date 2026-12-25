@@ -1,9 +1,12 @@
 // Checks every level. Run: node tools/check.js
 // A level passes when it has 3 separate routes to the stump, no cut-off ground, food that can all be circled, and a bot can finish it.
 const g = require('./engine.js');
+// The icons in Story and levels come from a table in src/game.js, which has to match the levels.
+const HAS = require('fs').readFileSync(require('path').join(__dirname, '../src/game.js'), 'utf8').match(/const HAS='(\w+)'/)[1];
 let failed = 0;
 for (let lv = 1; lv <= g.LAST; lv++) {
-  const B = g.makeLevel(lv), bad = [];
+  const B = g.makeLevel(lv), bad = [], has = k => B.slugs.some(s => s.k === k);
+  if (parseInt(HAS[lv - 1], 16) !== (B.sun.some(x => x) ? 1 : 0) + (B.every ? 2 : 0) + (has('slug') ? 4 : 0) + (has('beetle') ? 8 : 0)) bad.push('icons do not match');
   if (g.routes(B) < 3) bad.push('fewer than 3 routes');
   if (!g.patches(B).every(p => p.ok)) bad.push('food that cannot be circled');
   const d = g.field2(B, [B.s]);
