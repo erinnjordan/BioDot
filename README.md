@@ -24,7 +24,7 @@ It's free, with no ads and nothing to install.
 
 **Stay off the red cells.** That's where something hungry can reach you.
 
-**Fruit.** Once you've eaten enough, get to the stump. The more you eat on the way, the more fruiting bodies you raise.
+**Fruit.** Once you've eaten enough, get to the stump. The more you eat on the way, the more fruiting bodies you raise. Eat every last piece and the level turns gold in your level list.
 
 ## 25 habitats, 150 levels
 
