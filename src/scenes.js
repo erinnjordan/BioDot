@@ -201,10 +201,10 @@ document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspe
 let cur=null;const old=mk(1,1);const box=()=>Math.round(VH*($('cp').offsetHeight/innerHeight));
 const MASK=[...Array(17)].map((_,n)=>{const c=mk(4,4),q=c.getContext('2d');for(let i=0;i<16;i++)if(bay(i%4,i>>2)<n/16){q.fillRect(i%4,i>>2,1,1)}return c});
 function keep(){old.width=VW;old.height=VH;old.getContext('2d').drawImage(buf,0,0);cur.x0=now}
-function set(i){keep();Object.assign(cur,{i,t:0,chars:0,ct:0,fn:0,H:0});const s=POEM[i];cur.s=s;$('cp').classList.toggle('fin',i===POEM.length-1);$('ca').textContent='';$('cb').textContent=s;$('cn2').hidden=true;}
+function set(i){keep();Object.assign(cur,{i,t:0,chars:0,ct:0,fn:0,H:0});const s=tx(POEM[i]);cur.s=s;$('cp').classList.toggle('fin',i===POEM.length-1);$('ca').textContent='';$('cb').textContent=s;$('cn2').hidden=true;}
 function open2(o){path=[];hold=0;mode='scene';show('cine');$('cine').className='scr '+o.kind;cur={...o,t:0,x0:now};$('cv2').hidden=o.kind!=='pan';$('cp').hidden=o.kind==='pan';hum(1)}
 function story(done){open2({kind:'poem',done});set(0)}
-function pan(b,done){const k=b%BIOMES.length;open2({kind:'pan',done,b,k});keep();$('cv2').innerHTML=`<b>${BIOMES[k]}</b>Levels ${b*6+1} to ${Math.min(LAST,b*6+6)}`}
+function pan(b,done){const k=b%BIOMES.length;open2({kind:'pan',done,b,k});keep();$('cv2').innerHTML=`<b>${tx(BIOMES[k])}</b>${tx('Levels {0} to {1}',b*6+1,Math.min(LAST,b*6+6))}`}
 function end(){const d=cur.done;keep();out0=now;cur=null;mode='title';d();if(!cur)hum(0)}
 function next(){if(!cur)return;if(now-(cur.tap||-999)<180)return;cur.tap=now;if(cur.kind==='pan')return end();if(cur.chars<cur.s.length){cur.chars=cur.s.length;type();return}buzz(6);cur.i<POEM.length-1?set(cur.i+1):end()}
 function type(){const n=Math.floor(cur.chars);$('ca').textContent=cur.s.slice(0,n);$('cb').textContent=cur.s.slice(n);if(n>=cur.s.length)$('cn2').hidden=false}
