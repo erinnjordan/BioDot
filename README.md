@@ -57,7 +57,7 @@ The Species page in the game introduces 21 organisms and life stages, says where
 ## Good to know
 
 - Works in any modern phone or desktop browser. Add it to your home screen to play full screen.
-- Plays in English or German, whichever your phone is set to.
+- Plays in German on a phone set to German, and in English everywhere else. You can switch in Settings.
 - Your progress is saved in the browser you play in.
 - The game is plain JavaScript with no dependencies. The source is in `src/`, and `node tools/build.js` puts it together.
 - Fonts: Jersey 10 and Pixelify Sans, under the SIL Open Font License.
