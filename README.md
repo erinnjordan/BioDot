@@ -48,9 +48,9 @@ Along the way you unlock five more slime molds to play as, from pink wolf's milk
 
 ## Meet the forest
 
-![Slime mold, foods, predators, neighbours and fungi from the game](docs/species.png)
+![Slime mold, foods, predators, neighbors and fungi from the game](docs/species.png)
 
-Nearly everything here is based on real biology. Slime molds really do eat bacteria, yeasts, algae and mushrooms. They go dormant when they dry out, fuse with matching neighbours, get eaten by slugs and beetles, and climb somewhere bright and dry to fruit.
+Nearly everything here is based on real biology. Slime molds really do eat bacteria, yeasts, algae and mushrooms. They go dormant when they dry out, fuse with matching neighbors, get eaten by slugs and beetles, and climb somewhere bright and dry to fruit.
 
 The Species page in the game introduces 21 organisms and life stages, says where the game bends the truth, and lists its sources.
 

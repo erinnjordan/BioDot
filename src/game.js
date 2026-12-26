@@ -181,7 +181,7 @@ function hud(){$('ln').textContent=`Level ${B.lv}, ${tx(BIOMES[biomeOf(B.lv)])}`
 function show(id){for(const s of document.querySelectorAll('.scr'))s.hidden=s.id!==id;$('hud').hidden=$('foot').hidden=['title','slimes','species','end','story','cine','pause','how','settings'].includes(id);const f=id&&$(id).querySelector('.go');if(f&&kb)f.focus({preventScroll:true})}
 function reset(){path=[];cut=[];prev=null;act=null;back=null;ghost=null;fly=[];sprout={};walk={};idle=now;bloom=0;tongue=null;leap=null;hold=0;waiting=null}
 function load(lv){B=makeLevel(lv);shownMass=B.mass;boards[lv]=makeLevel(lv);chunks={};shownWet=B.wet;alerts()}
-function begin(lv,pan){lv=Math.min(LAST,lv);reset();disarm();load(lv);sv.lv=lv;if(!sv.all)sv.max=Math.max(sv.max,lv);save();camT=view(B.s);if(!pan)cam=camT;B.f.forEach((k,i)=>{if(k)sprout[i]=now+(pan?500:120)+hash(i,lv,3)*420});mode='play';sv.tips=sv.tips||{};const q=TIPS.find(q=>!sv.tips[q[0]]&&q[1](B))||(lv===1?TIPS[0]:null);tipNow=q?q[2]:'';if(q)sv.tips[q[0]]=1;save();show('');hud();say('');pips();wob=now+(pan?600:100);if(lv<3)idle=now-7600}
+function begin(lv,pan){lv=Math.min(LAST,lv);reset();disarm();load(lv);sv.lv=lv;if(!sv.all)sv.max=Math.max(sv.max,lv);save();camT=view(B.s);if(!pan)cam=camT;B.f.forEach((k,i)=>{if(k)sprout[i]=now+(pan?500:120)+hash(i,lv,3)*420});mode='play';sv.tips=sv.tips||{};const q=TIPS.find(q=>!sv.tips[q[0]]&&q[1](B))||(lv===1?TIPS.find(q=>q[0]==='loop'):null);tipNow=q?q[2]:'';if(q)sv.tips[q[0]]=1;save();show('');hud();say('');pips();wob=now+(pan?600:100);if(lv<3)idle=now-7600}
 // the poem opens the first game; each stretch of forest opens with its own night, once
 const block=lv=>Math.floor((lv-1)/6);
 function go(lv,pan){lv=Math.min(LAST,lv);sv.seen=sv.seen||{};const b=block(lv);if(!sv.seen.poem){sv.seen.poem=1;save();CINE.story(()=>go(lv));return}const nk=b>4?'n'+b:b;if(!sv.seen[nk]){sv.seen[nk]=1;save();CINE.pan(b,()=>begin(lv));return}begin(lv,pan)}
@@ -241,7 +241,7 @@ function win(){const n=stars(B),lv=B.lv,first=!sv.stars[lv],title=mode==='title'
 // the last stump: every spore you raised drifts off over the forest
 function finale(){const sum=Object.entries(sv.stars).reduce((a,[k,v])=>a+(k<=LAST?v:0),0),cl=TINT[sv.strain];for(let k=0;k<9;k++)setTimeout(()=>{if(mode!=='win')return;for(let j=0;j<(calm?4:22);j++){const L=2600+Math.random()*2600;parts.push({x:px(B.goal)+(Math.random()-.5)*26,y:py(B.goal)-14,vx:(Math.random()-.35)*.9,vy:-.3-Math.random()*.8,g:-.004,l:L,L,s:Math.random()<.4?2:1,c:[cl[2],cl[3],cl[4],'#fff8e4'][j%4]})}tone(note(4+k*2),.6,'triangle',.06);tone(note(k+1),.9,'sine',.05)},500+k*330);
   setTimeout(()=>{if(mode!=='win')return;$('et').textContent=tx('You crossed all {0} maps and raised {1} of {2} fruiting bodies.',LAST,sum,LAST*3);$('eg').textContent=tx(sum===LAST*3?'Every stump is in full fruit. There is nothing left to eat.':'Any stump can still take more. Go back and feed.');show('end')},4300)}
-function lose(){if(mode==='title'||mode==='menu'){demo.end=1;demoT=700;return}mode='lose';tone(330,.6,'triangle',.1,.35);$('lt').textContent=tx('You dried out');$('ln2').textContent=tx(fed(B)?'You were fed enough, but the stump was too far. Drink on the way next time.':'You shrivelled into a sclerotium: dormant, not dead. Add water and try again.');setTimeout(()=>{if(mode==='lose')show('lose')},600)}
+function lose(){if(mode==='title'||mode==='menu'){demo.end=1;demoT=700;return}mode='lose';tone(330,.6,'triangle',.1,.35);$('lt').textContent=tx('You dried out');$('ln2').textContent=tx(fed(B)?'You were fed enough, but the stump was too far. Drink on the way next time.':'You shriveled into a sclerotium: dormant, not dead. Add water and try again.');setTimeout(()=>{if(mode==='lose')show('lose')},600)}
 function home(){mode='title';pick(sv.lv);show('title');demoT=900}
 // seven taps on the title open every level for testing, seven more close them again; progress is not touched
 const topLv=()=>sv.all?LAST:sv.max;let egg=0,eggT=0;$('lg').onclick=()=>{egg=now-eggT<900?egg+1:1;eggT=now;if(egg<7)return;egg=0;sv.all=!sv.all;save();pick(sel);$('pl').textContent=tx(sv.all?'All levels open':'Test mode off')};
@@ -256,21 +256,21 @@ const SPECIES=[['Slime molds',[
 ['s:stemonitis','Chocolate tube slime','Stemonitis fusca','Fruits as tufts of brown filaments on thin dark stalks.'],
 ['s:ceratiomyxa','Coral slime','Ceratiomyxa fruticulosa','Carries its spores on the outside of tiny white branches. A cousin of the true slime molds.']]],
 ['What they eat',[
-['bacteria','Bacteria','','The staple food. The pink colonies here are modelled on Serratia marcescens, which makes a red pigment.'],
+['bacteria','Bacteria','','The staple food. The pink colonies here are modeled on Serratia marcescens, which makes a red pigment.'],
 ['yeast','Yeasts','','Single-celled fungi. Wild relatives of baker’s yeast live on oak bark.'],
-['oyster','Oyster mushroom','Pleurotus ostreatus','The many-headed slime is often found on it. The mushroom hunts too: its threads paralyse and digest tiny worms.'],
+['oyster','Oyster mushroom','Pleurotus ostreatus','The many-headed slime is often found on it. The mushroom hunts too: its threads paralyze and digest tiny worms.'],
 ['algae','Green algae','','Films of single cells on damp bark and stone. A side dish.']]],
 ['Who eats them',[
 ['slug','Leopard slug','Limax maximus','Slugs graze on slime molds at night. This one mates while hanging from a rope of mucus.'],
-['beetle','Slime mold beetle','Agathidium','Its whole tribe feeds on slime molds. One species was found breeding on a plasmodium more than a metre across.']]],
-['Neighbours',[
+['beetle','Slime mold beetle','Agathidium','Its whole tribe feeds on slime molds. One species was found breeding on a plasmodium more than a meter across.']]],
+['Neighbors',[
 ['frog','Common frog','Rana temporaria','Eats slugs and beetles, which makes it your best ally. Bring one within six cells and it hops after them.'],
 ['newt','Fire salamander','Salamandra salamandra','Lives in damp broadleaf woods. No two have the same yellow pattern.'],
 ['firefly','Central European firefly','Lamprohiza splendidula','Males glow as they fly on early summer nights. Females cannot fly, and answer from the ground.'],
 ['tail','Springtail','Collembola','A forked spring under the belly flicks it out of danger.']]],
 ['Fungi of the forest',[
 ['tt','Turkey tail','Trametes versicolor','Thin banded brackets on dead broadleaf wood. It breaks down lignin and leaves the wood pale.'],
-['cow','Chicken of the woods','Laetiporus sulphureus','Sulphur-yellow shelves, often on oak. It leaves the heartwood brown and crumbling.'],
+['cow','Chicken of the woods','Laetiporus sulfureus','Sulfur-yellow shelves, often on oak. It leaves the heartwood brown and crumbling.'],
 ['m:0','Fly agaric','Amanita muscaria','Trades soil minerals for sugar with the roots of birch and pine.'],
 ['m:3','Glowing bonnet','Mycena chlorophos','Glows pale green at night. It really grows in subtropical Asia, so it is a guest in this forest.']]]];
 const swatch=k=>{const c=mk(18,14),q=c.getContext('2d'),t=TINT[k];ball(q,9,8,7,5.5,t.slice(1));ball(q,4,10,3.5,3,t.slice(1));ball(q,14.5,5,3,3,t.slice(1));return outline(c)};
